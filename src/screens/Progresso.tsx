@@ -1,35 +1,56 @@
 import { Bento } from '../components/Bento'
-import { Icone } from '../components/Pixel'
-import { ALUNO, CURSOS } from '../data/exemplo'
-import { modulosConcluidos, percentual, todasLicoes } from '../data/modelo'
+import { humorDoBento } from '../components/humor'
+import { Icone, Pixel } from '../components/Pixel'
+import { CURSOS } from '../content'
+import { totalLicoesPlanejadas } from '../data/modelo'
+import { CONQUISTAS, diaLocal, licoesFeitas, moduloCompleto, percentualCurso, recordeSequencia, reiniciarProgresso, sequencia, useProgresso } from '../data/progresso'
 
 const SEMANAS = 16
+const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')
 
 function nivelDia(min?: number) {
   if (!min) return 0
-  if (min < 12) return 1
+  if (min < 10) return 1
   if (min < 25) return 2
   return 3
 }
 
 export function Progresso() {
+  const estado = useProgresso()
   const curso = CURSOS[0]
-  const prog = ALUNO.cursos.find((c) => c.slug === curso.slug)
-  const feitas = new Set(prog?.licoesFeitas)
-  const pct = percentual(curso, prog)
-  const totalLicoes = todasLicoes(curso).length
-  const minutosTotais = Object.values(ALUNO.diasEstudados).reduce((a, b) => a + b, 0)
+  const feitas = licoesFeitas(estado, curso.slug)
+  const total = totalLicoesPlanejadas(curso)
+  const pct = percentualCurso(estado, curso, total)
+  const seq = sequencia(estado)
+  const minutosTotais = Object.values(estado.dias).reduce((a, b) => a + b, 0)
+  const bento = humorDoBento(estado)
 
-  // canteiro: 16 semanas × 7 dias, terminando hoje
+  // canteiro: 16 semanas × 7 dias, terminando nesta semana
   const hoje = new Date()
   const inicio = new Date(hoje)
   inicio.setDate(hoje.getDate() - hoje.getDay() - (SEMANAS - 1) * 7)
   const celulas = Array.from({ length: SEMANAS * 7 }, (_, i) => {
     const d = new Date(inicio)
     d.setDate(inicio.getDate() + i)
-    const chave = d.toISOString().slice(0, 10)
-    return { chave, nivel: d > hoje ? -1 : nivelDia(ALUNO.diasEstudados[chave]), min: ALUNO.diasEstudados[chave] ?? 0 }
+    const chave = diaLocal(d)
+    return { chave, nivel: d > hoje ? -1 : nivelDia(estado.dias[chave]), min: Math.round(estado.dias[chave] ?? 0) }
   })
+
+  // marcos: derivados do progresso real
+  const datas = Object.values(feitas).map((f) => f.data).sort()
+  const marcos: { titulo: string; quando?: string; detalhe: string }[] = [
+    { titulo: 'Plantou o curso', quando: datas[0] && dataCurta(datas[0]), detalhe: curso.titulo },
+    ...curso.modulos.map((m) => {
+      const ok = moduloCompleto(estado, curso, m)
+      const fim = ok ? m.licoes.map((l) => feitas[l.id].data).sort().pop() : undefined
+      return { titulo: `Módulo ${m.numero}: ${m.titulo}`, quando: fim && dataCurta(fim), detalhe: `Desafio: ${m.projeto}` }
+    }),
+    { titulo: 'Projeto final', detalhe: 'HUD + menu + inventário, testado com pessoas' },
+  ]
+
+  const desenhos = Object.entries(estado.desenhos)
+  const reflexoes = Object.entries(estado.reflexoes)
+  const balao = seq >= 3 ? `${seq} dias! O casco nunca esteve tão verde.` : Object.keys(feitas).length ? 'Cada tijolinho aqui foi você que assentou.' : 'Caderno em branco. Bom sinal: tudo por vir.'
 
   return (
     <div className="progresso">
@@ -39,7 +60,7 @@ export function Progresso() {
           <h1>Seu progresso</h1>
           <p className="saudacao__sub">Tudo o que você já cultivou, lição por lição.</p>
         </div>
-        <Bento humor="festa" musgo={3} tamanho={6} balao="12 dias! O casco nunca esteve tão verde." />
+        <Bento humor={seq >= 3 ? 'festa' : bento.humor} musgo={bento.musgo} tamanho={6} balao={balao} />
       </header>
 
       <section className="estatisticas" aria-label="Resumo">
@@ -51,48 +72,51 @@ export function Progresso() {
         <div className="cartao estat">
           <Icone nome="caderno" tamanho={4} />
           <strong>
-            {prog?.licoesFeitas.length}/{totalLicoes}
+            {Object.keys(feitas).length}/{total}
           </strong>
           <span>lições</span>
         </div>
         <div className="cartao estat">
           <Icone nome="gota" tamanho={4} />
-          <strong>{ALUNO.orvalho.atual}</strong>
-          <span>dias de orvalho · recorde {ALUNO.orvalho.recorde}</span>
+          <strong>{seq}</strong>
+          <span>dias de orvalho · recorde {recordeSequencia(estado)}</span>
         </div>
         <div className="cartao estat">
           <Icone nome="esporo" tamanho={4} />
-          <strong>{ALUNO.esporos.toLocaleString('pt-BR')}</strong>
-          <span>esporos (XP)</span>
+          <strong>{estado.esporos.toLocaleString('pt-BR')}</strong>
+          <span>esporos · {estado.revisoesFeitas} revisões</span>
         </div>
       </section>
 
       <div className="progresso__colunas">
         <section className="cartao curso-mapa" aria-labelledby="tit-mapa">
           <div className="secao-titulo">
-            <h2 id="tit-mapa">{curso.titulo}</h2>
+            <h2 id="tit-mapa">
+              <a href={`#/curso/${curso.slug}`}>{curso.titulo}</a>
+            </h2>
             <p className="rotulo">
-              {modulosConcluidos(curso, prog)} de {curso.modulos.length} módulos
+              {curso.modulos.filter((m) => moduloCompleto(estado, curso, m)).length} de {curso.modulos.length} módulos
             </p>
           </div>
           <ol className="modulos">
             {curso.modulos.map((m) => {
-              const n = m.licoes.filter((l) => feitas.has(l.id)).length
-              const estado = n === m.licoes.length ? 'completo' : n > 0 ? 'andamento' : 'fechado'
+              const itens = m.disponivel ? m.licoes.map((l) => ({ id: l.id, titulo: l.titulo, on: !!feitas[l.id] })) : (m.plano ?? []).map((p, k) => ({ id: `${m.numero}.${k}`, titulo: p.titulo, on: false }))
+              const n = itens.filter((x) => x.on).length
+              const estadoM = n === itens.length && n > 0 ? 'completo' : n > 0 ? 'andamento' : 'fechado'
               return (
-                <li key={m.id} className={`modulo modulo--${estado}`}>
+                <li key={m.id} className={`modulo modulo--${estadoM}`}>
                   <span className="modulo__num">{String(m.numero).padStart(2, '0')}</span>
                   <div className="modulo__info">
                     <h3>{m.titulo}</h3>
                     <p>{m.descricao}</p>
-                    <ul className="modulo__licoes" aria-label={`${n} de ${m.licoes.length} lições`}>
-                      {m.licoes.map((l) => (
-                        <li key={l.id} className={feitas.has(l.id) ? 'on' : ''} title={l.titulo} />
+                    <ul className="modulo__licoes" aria-label={`${n} de ${itens.length} lições`}>
+                      {itens.map((l) => (
+                        <li key={l.id} className={l.on ? 'on' : ''} title={l.titulo} />
                       ))}
                     </ul>
                   </div>
                   <span className="modulo__estado">
-                    {estado === 'completo' ? '✓ colhido' : estado === 'andamento' ? `${n}/${m.licoes.length}` : <Icone nome="cadeado" tamanho={2} />}
+                    {estadoM === 'completo' ? '✓ colhido' : !m.disponivel ? 'em cultivo' : `${n}/${itens.length}`}
                   </span>
                 </li>
               )
@@ -104,7 +128,9 @@ export function Progresso() {
           <section className="cartao" aria-labelledby="tit-canteiro">
             <div className="secao-titulo">
               <h2 id="tit-canteiro">Canteiro</h2>
-              <p className="rotulo">{Math.round(minutosTotais / 60)} h em 16 semanas</p>
+              <p className="rotulo">
+                {minutosTotais >= 60 ? `${(minutosTotais / 60).toFixed(1).replace('.', ',')} h` : `${Math.round(minutosTotais)} min`} em 16 semanas
+              </p>
             </div>
             <div className="canteiro" role="img" aria-label="Mapa de dias estudados nas últimas 16 semanas">
               {celulas.map((c) => (
@@ -121,7 +147,7 @@ export function Progresso() {
               <h2 id="tit-marcos">Marcos</h2>
             </div>
             <ol className="marcos">
-              {ALUNO.marcos.map((m) => (
+              {marcos.map((m) => (
                 <li key={m.titulo} className={m.quando ? 'feito' : ''}>
                   <span className="marcos__data rotulo">{m.quando ?? 'a seguir'}</span>
                   <strong>{m.titulo}</strong>
@@ -137,23 +163,61 @@ export function Progresso() {
         <div className="secao-titulo">
           <h2 id="tit-herb">Herbário de conquistas</h2>
           <p className="rotulo">
-            {ALUNO.conquistas.filter((c) => c.data).length} de {ALUNO.conquistas.length} espécimes
+            {CONQUISTAS.filter((c) => estado.conquistas[c.id]).length} de {CONQUISTAS.length} espécimes
           </p>
         </div>
         <div className="herbario__grade">
-          {ALUNO.conquistas.map((c, i) => (
-            <article key={c.id} className={`especime ${c.data ? '' : 'especime--fechado'}`}>
-              <div className="especime__icone">
-                <Icone nome={c.data ? c.icone : 'cadeado'} tamanho={5} />
-              </div>
-              <p className="rotulo">Nº {String(i + 1).padStart(3, '0')}</p>
-              <h3>{c.nome}</h3>
-              <p className="miudo">{c.descricao}</p>
-              {c.data && <span className="carimbo especime__data">{c.data}</span>}
-            </article>
-          ))}
+          {CONQUISTAS.map((c, i) => {
+            const data = estado.conquistas[c.id]
+            return (
+              <article key={c.id} className={`especime ${data ? '' : 'especime--fechado'}`}>
+                <div className="especime__icone">
+                  <Icone nome={data ? c.icone : 'cadeado'} tamanho={5} />
+                </div>
+                <p className="rotulo">Nº {String(i + 1).padStart(3, '0')}</p>
+                <h3>{c.nome}</h3>
+                <p className="miudo">{c.descricao}</p>
+                {data && <span className="carimbo especime__data">{dataCurta(data)}</span>}
+              </article>
+            )
+          })}
         </div>
       </section>
+
+      {(desenhos.length > 0 || reflexoes.length > 0) && (
+        <section className="obras" aria-labelledby="tit-obras">
+          <div className="secao-titulo">
+            <h2 id="tit-obras">Prancheta</h2>
+            <p className="rotulo">seus desenhos e críticas</p>
+          </div>
+          <div className="obras__grade">
+            {desenhos.map(([k, mapa]) => (
+              <figure key={k} className="cartao obra">
+                <Pixel mapa={mapa} tamanho={8} />
+                <figcaption className="rotulo">{k.split('/')[1]} · tamanho real:</figcaption>
+                <Pixel mapa={mapa} tamanho={1} />
+              </figure>
+            ))}
+            {reflexoes.map(([k, t]) => (
+              <blockquote key={k} className="cartao obra obra--texto">
+                <p className="rotulo">lição {k.split('/')[1]}</p>
+                <p>{t}</p>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="progresso__rodape">
+        <button
+          className="link"
+          onClick={() => {
+            if (confirm('Apagar todo o progresso salvo neste navegador? Não dá para desfazer.')) reiniciarProgresso()
+          }}
+        >
+          apagar progresso deste navegador
+        </button>
+      </footer>
     </div>
   )
 }

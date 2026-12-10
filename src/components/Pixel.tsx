@@ -21,6 +21,8 @@ export const PALETA: Record<string, string> = {
   d: '#6f9c93', // orvalho
   w: '#fbf6e6', // brilho
   p: '#c97b84', // bochecha
+  h: '#8a8270', // tom médio (anti-aliasing)
+  R: '#a8324a', // baga (sombra vermelha)
 }
 
 type Props = {

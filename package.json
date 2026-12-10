@@ -14,7 +14,8 @@
     "@fontsource/pixelify-sans": "^5.3.1",
     "@fontsource/young-serif": "^5.3.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
     "@types/react": "^19",
