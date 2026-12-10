@@ -1,0 +1,52 @@
+/* ───────────────────────────────────────────────
+   MUSGO · tokens de design
+   Fonte da verdade da identidade (ver docs/ETAPA-1-fundacao.md)
+   ─────────────────────────────────────────────── */
+:root {
+  /* Musgo — cor principal */
+  --musgo-950: #1e2611;
+  --musgo-900: #2b3618;
+  --musgo-700: #4a5d23; /* principal */
+  --musgo-500: #6e8436;
+  --liquen: #a3b565;
+  --liquen-200: #d3dba6;
+
+  /* Papel — fundos */
+  --papel: #f2ead3;
+  --papel-2: #e8ddbf;
+  --pergaminho: #dccb9f;
+
+  /* Terra — apoio quente */
+  --terra: #8b5a3c;
+  --terra-claro: #b97a52;
+
+  /* Acentos (uso pontual) */
+  --ferrugem: #d9622b; /* ação principal */
+  --ocre: #d9a441; /* esporos / XP / conquistas */
+  --orvalho: #6f9c93; /* sequência de estudo */
+  --baga: #a8324a; /* erro */
+
+  /* Tinta — texto e contornos */
+  --tinta: #1f1d17;
+  --tinta-2: #4a463b;
+
+  /* Tipografia */
+  --f-display: 'Young Serif', Georgia, serif;
+  --f-pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --f-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  /* Forma */
+  --borda: 2px solid var(--tinta);
+  --sombra: 4px 4px 0 var(--tinta);
+  --sombra-sm: 2px 2px 0 var(--tinta);
+  --raio: 3px; /* quase reto: carimbo, não bolha */
+
+  /* Ritmo (base 4) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+}
