@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icone, type NomeIcone } from './components/Pixel'
 import { Logo } from './components/Logo'
-import { CURSOS } from './content'
+import { CURSOS, cursoAtivo } from './content'
 import { cartoesPendentes, useProgresso } from './data/progresso'
 import { Curso } from './screens/Curso'
 import { Inicio } from './screens/Inicio'
@@ -32,9 +32,9 @@ function lerRota(): Rota {
   }
 }
 
-const NAV: { nome: Rota['nome']; href: string; rotulo: string; icone: NomeIcone }[] = [
+const nav = (trilha: string): { nome: Rota['nome']; href: string; rotulo: string; icone: NomeIcone }[] => [
   { nome: 'inicio', href: '#/', rotulo: 'Início', icone: 'casa' },
-  { nome: 'curso', href: `#/curso/${CURSOS[0].slug}`, rotulo: 'Trilha', icone: 'trilha' },
+  { nome: 'curso', href: `#/curso/${trilha}`, rotulo: 'Trilha', icone: 'trilha' },
   { nome: 'revisao', href: '#/revisao', rotulo: 'Revisão', icone: 'cartas' },
   { nome: 'progresso', href: '#/progresso', rotulo: 'Caderno', icone: 'caderno' },
 ]
@@ -64,7 +64,7 @@ export function App() {
             <Logo />
           </a>
           <ul>
-            {NAV.map((n) => (
+            {nav(rota.nome === 'curso' ? rota.slug : cursoAtivo(estado).slug).map((n) => (
               <li key={n.nome}>
                 <a href={n.href} aria-current={ativo === n.nome ? 'page' : undefined}>
                   <Icone nome={n.icone} tamanho={3} />
@@ -74,7 +74,7 @@ export function App() {
               </li>
             ))}
           </ul>
-          <p className="lombada__rodape rotulo">v0.2 · etapa 2</p>
+          <p className="lombada__rodape rotulo">v0.3 · etapa 3</p>
         </nav>
       )}
       <main className="conteudo">

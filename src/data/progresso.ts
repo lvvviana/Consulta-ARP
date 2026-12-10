@@ -19,6 +19,7 @@ export type EstadoProgresso = {
   conquistas: Record<string, string> // id → data ISO
   desenhos: Record<string, string[]> // chave do passo → mapa
   reflexoes: Record<string, string>
+  paletas: Record<string, string[]>
 }
 
 const CHAVE = 'musgo:v1'
@@ -32,6 +33,7 @@ const vazio = (): EstadoProgresso => ({
   conquistas: {},
   desenhos: {},
   reflexoes: {},
+  paletas: {},
 })
 
 function reviver(_: string, v: unknown) {
@@ -156,6 +158,9 @@ export function concluirLicao(curso: Curso, licao: Licao, acertosDePrimeira: num
 export function salvarDesenho(chave: string, mapa: string[]) {
   salvar({ ...estado, desenhos: { ...estado.desenhos, [chave]: mapa } })
 }
+export function salvarPaleta(chave: string, cores: string[]) {
+  salvar(avaliarConquistas({ ...estado, paletas: { ...estado.paletas, [chave]: cores } }))
+}
 export function salvarReflexao(chave: string, texto: string) {
   salvar({ ...estado, reflexoes: { ...estado.reflexoes, [chave]: texto } })
 }
@@ -251,6 +256,10 @@ export const CONQUISTAS: DefConquista[] = [
   { id: 'memoria', nome: 'Memória de musgo', descricao: '25 cartões revisados.', icone: 'cartas', teste: (e) => e.revisoesFeitas >= 25 },
   { id: 'sprite', nome: 'Primeiro sprite', descricao: 'Entregou o desafio do ícone 16×16.', icone: 'folha', teste: (e) => !!e.licoes['uiux-pixel-art']?.['2.5'] },
   { id: 'certeiro', nome: 'Mira certeira', descricao: 'Lição com todas as respostas certas de primeira.', icone: 'estrela', teste: (e) => Object.values(e.licoes).some((c) => Object.values(c).some((l) => l.perguntas >= 3 && l.acertosDePrimeira === l.perguntas)) },
+  { id: 'layout', nome: 'Mão no layout', descricao: 'Fechou o módulo 1 do curso de Figma.', icone: 'estrela', teste: (e) => ['1.1', '1.2', '1.3', '1.4', '1.5'].every((id) => e.licoes['figma']?.[id]) },
+  { id: 'fruta', nome: 'Fruto maduro', descricao: 'Entregou a fruta 12×12 do curso de Pixel Art.', icone: 'folha', teste: (e) => !!e.licoes['pixel-art']?.['1.5'] },
+  { id: 'paleta', nome: 'Paleta própria', descricao: 'Montou e salvou uma paleta de 8 cores.', icone: 'estrela', teste: (e) => Object.values(e.paletas ?? {}).some((p) => p.length >= 8) },
+  { id: 'tres-trilhas', nome: 'Três trilhas', descricao: 'Estudou lições em três cursos diferentes.', icone: 'broto', teste: (e) => Object.values(e.licoes).filter((c) => Object.keys(c).length > 0).length >= 3 },
   { id: 'esporo', nome: 'Esporulação', descricao: 'Juntou 1.000 esporos.', icone: 'esporo', teste: (e) => e.esporos >= 1000 },
 ]
 

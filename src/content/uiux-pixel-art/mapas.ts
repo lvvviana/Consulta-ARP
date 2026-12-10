@@ -143,7 +143,10 @@ const folha = [
   'k........',
 ]
 
+const painelBase = ['.kkkkkkkkkk.', ...Array.from({ length: 10 }, () => 'k..........k'), '.kkkkkkkkkk.']
+
 export const MAPAS = {
+  painelBase,
   vazio,
   coracao,
   linha21,

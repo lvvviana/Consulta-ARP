@@ -2,7 +2,7 @@ import { Bento } from '../components/Bento'
 import { BarraTijolos } from '../components/BarraTijolos'
 import { humorDoBento } from '../components/humor'
 import { Icone } from '../components/Pixel'
-import { CURSOS } from '../content'
+import { CURSOS, cursoParaContinuar } from '../content'
 import { totalLicoesPlanejadas } from '../data/modelo'
 import {
   cartoesPendentes,
@@ -26,9 +26,10 @@ function saudacao() {
 
 export function Inicio() {
   const estado = useProgresso()
-  const curso = CURSOS[0]
+  const curso = cursoParaContinuar(estado)
   const total = totalLicoesPlanejadas(curso)
   const feitas = Object.keys(licoesFeitas(estado, curso.slug)).length
+  const feitasTodas = CURSOS.reduce((n, c) => n + Object.keys(licoesFeitas(estado, c.slug)).length, 0)
   const prox = proximaLicao(estado, curso)
   const pendentes = cartoesPendentes(estado).length
   const seq = sequencia(estado)
@@ -48,7 +49,7 @@ export function Inicio() {
 
   // frase do dia: muda com o estado real
   const titulo =
-    feitas === 0 ? (
+    feitasTodas === 0 ? (
       <>
         {saudacao()}. <em>Vamos plantar</em> o primeiro curso.
       </>
@@ -67,7 +68,7 @@ export function Inicio() {
     )
 
   const sub =
-    feitas === 0
+    feitasTodas === 0
       ? 'Comece pela lição 1.1. São 8 minutos, e ela abre com um palpite: errar ali faz parte.'
       : prox
         ? `Você está a ${restantesModulo} ${restantesModulo === 1 ? 'lição' : 'lições'} de fechar o módulo ${prox.modulo.numero}.`
@@ -75,7 +76,7 @@ export function Inicio() {
 
   const balao = pendentes
     ? `Tem ${pendentes} ${pendentes === 1 ? 'cartão esperando' : 'cartões esperando'}. Começa por eles?`
-    : feitas === 0
+    : feitasTodas === 0
       ? 'Oi! Eu sou o Bento. Vou acompanhar seu musgo.'
       : estudouHoje
         ? 'Hoje já tem musgo novo no casco.'
@@ -125,7 +126,7 @@ export function Inicio() {
             <>
               <p className="rotulo">Trilha em dia</p>
               <h2>Módulos disponíveis colhidos.</h2>
-              <p className="continuar__meta">Os próximos módulos estão em cultivo. Enquanto isso, a revisão mantém tudo vivo.</p>
+              <p className="continuar__meta">{curso.titulo}: os próximos módulos estão em cultivo. Enquanto isso, a revisão mantém tudo vivo.</p>
               <div className="continuar__rodape">
                 <span className="continuar__pct">{percentualCurso(estado, curso, total)}%</span>
                 <a className="botao" href={`#/curso/${curso.slug}`}>

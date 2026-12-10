@@ -56,6 +56,44 @@ export type Passo =
       /** 'exato': compara com o alvo ('?' no alvo = qualquer coisa). 'livre': critérios automáticos. */
       verificacao: { modo: 'exato'; alvo: MapaPixel; explicacao: string } | { modo: 'livre'; maxCores: number; minPreenchido: number }
       referencia?: MapaPixel // modelo para copiar, exibido ao lado
+      previa9slice?: number // mostra o desenho esticado como painel 9-slice (tamanho do canto em px)
+    }
+  | {
+      /** Escolher cor de texto e de fundo até atingir a razão de contraste pedida (WCAG). */
+      tipo: 'contraste'
+      enunciado: string
+      cores: string[] // hex
+      minimo: number
+      amostra: string
+      explicacao: string
+    }
+  | {
+      /** Montar uma rampa de cor do escuro para o claro. */
+      tipo: 'rampa'
+      enunciado: string
+      dica?: string
+      candidatas: string[]
+      tamanho: number
+      matizMinimo?: number // deslocamento de matiz mínimo (graus) entre as pontas
+      explicacao: string
+    }
+  | {
+      /** Escolher uma paleta limitada, com fiscal automático e prévia aplicada. */
+      tipo: 'paleta'
+      enunciado: string
+      candidatas: string[]
+      quantidade: number
+    }
+  | {
+      /** Simulador de auto layout do Figma: ajustar o painel até a moldura ficar igual ao alvo. */
+      tipo: 'autolayout'
+      enunciado: string
+      dica?: string
+      filhos: ('icone' | 'texto' | 'selo' | 'botao' | 'imagem' | 'titulo')[]
+      inicial: ConfigAutoLayout
+      alvo: ConfigAutoLayout
+      campos: (keyof ConfigAutoLayout)[]
+      explicacao: string
     }
   | {
       /** Autocrítica guiada (tradição da crítica de ateliê). */
@@ -68,6 +106,15 @@ export type Passo =
       pergunta: string
       apoio?: string
     }
+
+export type ConfigAutoLayout = {
+  direcao: 'horizontal' | 'vertical'
+  espaco: number // gap entre itens
+  margem: number // padding
+  alinhar: 'inicio' | 'centro' | 'fim' // eixo cruzado
+  larguraPai: 'hug' | 'fixa'
+  filhoFill: boolean // o item principal (texto) usa "fill container"
+}
 
 export type Cartao = { id: string; frente: string; verso: string }
 

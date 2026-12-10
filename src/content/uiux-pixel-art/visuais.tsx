@@ -175,7 +175,108 @@ const Sprite = ({ mapa, t = 6 }: { mapa: string[]; t?: number }) => (
   </div>
 )
 
+const Faixa = ({ cores, alto = 40 }: { cores: string[]; alto?: number }) => (
+  <div className="mk-faixa">
+    {cores.map((c) => (
+      <span key={c} style={{ background: c, height: alto }} />
+    ))}
+  </div>
+)
+
+const Status = ({ icone }: { icone: boolean }) => (
+  <Tela titulo="Grupo" className="mk-status">
+    {[
+      ['Lia', '#a8324a', 'envenenada', '☠'],
+      ['Tom', '#38b764', 'normal', '♥'],
+      ['Rui', '#a8324a', 'envenenado', '☠'],
+    ].map(([n, c, e, i]) => (
+      <div key={n} className="mk-status__linha">
+        <span>{n}</span>
+        <span className="mk-status__barra" style={{ background: c as string }} />
+        {icone && (
+          <span className="mk-status__tag">
+            {i} {e}
+          </span>
+        )}
+      </div>
+    ))}
+  </Tela>
+)
+
+const EstadosBotao = () => (
+  <div className="mk-estados">
+    {['normal', 'sobre', 'foco', 'pressionado', 'desabilitado'].map((e) => (
+      <figure key={e}>
+        <span className={`mk-bt mk-bt--${e}`}>Jogar</span>
+        <figcaption>{e}</figcaption>
+      </figure>
+    ))}
+  </div>
+)
+
+const EscalaTipo = () => (
+  <div className="mk-escala-tipo">
+    {[39, 31, 25, 20, 16].map((t) => (
+      <p key={t} style={{ fontSize: t }}>
+        <span className="rotulo">{t}px</span> Caverna
+      </p>
+    ))}
+  </div>
+)
+
+const Grade8 = () => (
+  <div className="mk-grade8">
+    <span className="mk-grade8__caixa" style={{ padding: 16, gap: 8 }}>
+      <span className="mk-grade8__ico" />
+      <span className="mk-grade8__txt" />
+      <span className="mk-grade8__ico" />
+    </span>
+    <p className="rotulo">padding 16 · espaço 8 · ícones 24</p>
+  </div>
+)
+
+const NoveDiagrama = () => (
+  <div className="mk-nove">
+    {['canto', 'borda ↔', 'canto', 'borda ↕', 'miolo', 'borda ↕', 'canto', 'borda ↔', 'canto'].map((t, i) => (
+      <span key={i} className={t === 'canto' ? 'c' : t === 'miolo' ? 'm' : 'b'}>
+        {t}
+      </span>
+    ))}
+  </div>
+)
+
 export const VISUAIS: Record<string, () => ReactNode> = {
+  'baga-liquen': () => (
+    <div className="mk-par">
+      <Faixa cores={['#a8324a', '#a3b565']} alto={60} />
+      <div style={{ filter: 'grayscale(1)' }}>
+        <Faixa cores={['#a8324a', '#a3b565']} alto={60} />
+      </div>
+    </div>
+  ),
+  'cinza-teste': () => (
+    <div className="mk-par">
+      <Sprite mapa={MAPAS.pocao} t={7} />
+      <div style={{ filter: 'grayscale(1)' }}>
+        <Sprite mapa={MAPAS.pocao} t={7} />
+      </div>
+    </div>
+  ),
+  'rampa-reta': () => <Faixa cores={['#1d3a1d', '#2f5e2f', '#4f8f4f', '#8fcf8f']} />,
+  'rampa-deslocada': () => <Faixa cores={['#1f2a3d', '#2f5a3a', '#6e9a3a', '#d4d86a']} />,
+  gameboy: () => <Faixa cores={['#0f380f', '#306230', '#8bac0f', '#9bbc0f']} />,
+  'status-so-cor': () => <Status icone={false} />,
+  'status-cor-icone': () => <Status icone />,
+  'fonte-bitmap': () => (
+    <div className="mk-par mk-fonte">
+      <span style={{ fontSize: 16 }}>Abrir baú? 16px</span>
+      <span style={{ fontSize: 13, filter: 'blur(0.4px)' }}>Abrir baú? 13px</span>
+    </div>
+  ),
+  'escala-tipo': () => <EscalaTipo />,
+  'grade-8': () => <Grade8 />,
+  'botao-estados': () => <EstadosBotao />,
+  'nove-diagrama': () => <NoveDiagrama />,
   'menu-a': () => <MenuA />,
   'menu-b': () => <MenuB />,
   'menu-borrado': () => <MenuBorrado />,

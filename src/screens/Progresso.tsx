@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Bento } from '../components/Bento'
 import { humorDoBento } from '../components/humor'
 import { Icone, Pixel } from '../components/Pixel'
-import { CURSOS } from '../content'
+import { CURSOS, cursoAtivo, cursoPorSlug } from '../content'
 import { totalLicoesPlanejadas } from '../data/modelo'
 import { CONQUISTAS, diaLocal, licoesFeitas, moduloCompleto, percentualCurso, recordeSequencia, reiniciarProgresso, sequencia, useProgresso } from '../data/progresso'
 
@@ -17,7 +18,8 @@ function nivelDia(min?: number) {
 
 export function Progresso() {
   const estado = useProgresso()
-  const curso = CURSOS[0]
+  const [slug, setSlug] = useState(() => cursoAtivo(estado).slug)
+  const curso = cursoPorSlug(slug) ?? CURSOS[0]
   const feitas = licoesFeitas(estado, curso.slug)
   const total = totalLicoesPlanejadas(curso)
   const pct = percentualCurso(estado, curso, total)
@@ -45,11 +47,17 @@ export function Progresso() {
       const fim = ok ? m.licoes.map((l) => feitas[l.id].data).sort().pop() : undefined
       return { titulo: `Módulo ${m.numero}: ${m.titulo}`, quando: fim && dataCurta(fim), detalhe: `Desafio: ${m.projeto}` }
     }),
-    { titulo: 'Projeto final', detalhe: 'HUD + menu + inventário, testado com pessoas' },
+    { titulo: 'Projeto final', detalhe: curso.projetoFinal },
   ]
 
   const desenhos = Object.entries(estado.desenhos)
   const reflexoes = Object.entries(estado.reflexoes)
+  const paletas = Object.entries(estado.paletas ?? {})
+  const origem = (k: string) => {
+    const [s, l] = k.split('/')
+    const c = cursoPorSlug(s)
+    return `${c ? `Nº ${String(c.numero).padStart(3, '0')} · ` : ''}lição ${l}`
+  }
   const balao = seq >= 3 ? `${seq} dias! O casco nunca esteve tão verde.` : Object.keys(feitas).length ? 'Cada tijolinho aqui foi você que assentou.' : 'Caderno em branco. Bom sinal: tudo por vir.'
 
   return (
@@ -67,7 +75,7 @@ export function Progresso() {
         <div className="cartao estat">
           <Icone nome="folha" tamanho={4} />
           <strong>{pct}%</strong>
-          <span>do curso</span>
+          <span>de {curso.titulo}</span>
         </div>
         <div className="cartao estat">
           <Icone nome="caderno" tamanho={4} />
@@ -87,6 +95,25 @@ export function Progresso() {
           <span>esporos · {estado.revisoesFeitas} revisões</span>
         </div>
       </section>
+
+      {CURSOS.length > 1 && (
+        <div className="seletor-curso" role="tablist" aria-label="Escolher curso">
+          {CURSOS.map((c) => (
+            <button
+              key={c.slug}
+              role="tab"
+              aria-selected={c.slug === curso.slug}
+              className="seletor-curso__aba"
+              style={{ ['--cor-curso' as string]: c.cor }}
+              onClick={() => setSlug(c.slug)}
+            >
+              <span className="rotulo">Nº {String(c.numero).padStart(3, '0')}</span>
+              {c.titulo}
+              <span className="seletor-curso__pct">{percentualCurso(estado, c, totalLicoesPlanejadas(c))}%</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="progresso__colunas">
         <section className="cartao curso-mapa" aria-labelledby="tit-mapa">
@@ -184,23 +211,33 @@ export function Progresso() {
         </div>
       </section>
 
-      {(desenhos.length > 0 || reflexoes.length > 0) && (
+      {(desenhos.length > 0 || reflexoes.length > 0 || paletas.length > 0) && (
         <section className="obras" aria-labelledby="tit-obras">
           <div className="secao-titulo">
             <h2 id="tit-obras">Prancheta</h2>
-            <p className="rotulo">seus desenhos e críticas</p>
+            <p className="rotulo">seus desenhos, paletas e críticas</p>
           </div>
           <div className="obras__grade">
             {desenhos.map(([k, mapa]) => (
               <figure key={k} className="cartao obra">
                 <Pixel mapa={mapa} tamanho={8} />
-                <figcaption className="rotulo">{k.split('/')[1]} · tamanho real:</figcaption>
+                <figcaption className="rotulo">{origem(k)} · tamanho real:</figcaption>
                 <Pixel mapa={mapa} tamanho={1} />
+              </figure>
+            ))}
+            {paletas.map(([k, cores]) => (
+              <figure key={k} className="cartao obra obra--paleta">
+                <div className="obra__cores">
+                  {cores.map((c, i) => (
+                    <span key={i} style={{ background: c }} title={c} />
+                  ))}
+                </div>
+                <figcaption className="rotulo">{origem(k)} · sua paleta</figcaption>
               </figure>
             ))}
             {reflexoes.map(([k, t]) => (
               <blockquote key={k} className="cartao obra obra--texto">
-                <p className="rotulo">lição {k.split('/')[1]}</p>
+                <p className="rotulo">{origem(k)}</p>
                 <p>{t}</p>
               </blockquote>
             ))}

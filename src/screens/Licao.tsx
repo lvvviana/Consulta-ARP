@@ -4,6 +4,7 @@ import { BarraTijolos } from '../components/BarraTijolos'
 import { diferencas, EditorPixel, fiscal } from '../components/EditorPixel'
 import { Icone, Pixel } from '../components/Pixel'
 import { Texto } from '../components/Texto'
+import { AutoLayoutPasso, ContrastePasso, PaletaPasso, Previa9Slice, RampaPasso } from './PassosExtra'
 import { cursoPorSlug, VISUAIS } from '../content'
 import type { Curso, Licao as TLicao, Passo } from '../data/modelo'
 import { concluirLicao, lerEstado, licaoLiberada, proximaLicao, salvarDesenho, salvarReflexao, useProgresso, XP_ACERTO, XP_LICAO } from '../data/progresso'
@@ -37,7 +38,7 @@ function Player({ curso, licao, moduloNum }: { curso: Curso; licao: TLicao; modu
   const [fim, setFim] = useState<null | { esporos: number; cartoes: number }>(null)
   const visuais = VISUAIS[curso.slug] ?? {}
   const total = licao.passos.length
-  const perguntas = licao.passos.filter((p) => p.tipo === 'escolha' || (p.tipo === 'pixel' && p.verificacao.modo === 'exato')).length
+  const perguntas = licao.passos.filter((p) => ['escolha', 'contraste', 'rampa', 'autolayout'].includes(p.tipo) || (p.tipo === 'pixel' && p.verificacao.modo === 'exato')).length
 
   function terminar() {
     const acertos = Object.values(resultados).filter(Boolean).length
@@ -154,6 +155,14 @@ function PassoView(p: PropsPasso) {
       return <Checklist {...p} passo={p.passo} />
     case 'reflexao':
       return <Reflexao {...p} passo={p.passo} />
+    case 'contraste':
+      return <ContrastePasso passo={p.passo} chave={p.chave} onResultado={p.onResultado} avancar={<Avancar onClick={p.onAvancar} ultimo={p.ultimo} />} />
+    case 'rampa':
+      return <RampaPasso passo={p.passo} chave={p.chave} onResultado={p.onResultado} avancar={<Avancar onClick={p.onAvancar} ultimo={p.ultimo} />} />
+    case 'paleta':
+      return <PaletaPasso passo={p.passo} chave={p.chave} onResultado={p.onResultado} avancar={<Avancar onClick={p.onAvancar} ultimo={p.ultimo} />} />
+    case 'autolayout':
+      return <AutoLayoutPasso passo={p.passo} chave={p.chave} onResultado={p.onResultado} avancar={<Avancar onClick={p.onAvancar} ultimo={p.ultimo} />} />
   }
 }
 
@@ -318,6 +327,8 @@ function PixelPasso(p: PropsPasso & { passo: Extract<Passo, { tipo: 'pixel' }> }
           travado={ok}
         />
       </div>
+
+      {p.passo.previa9slice && <Previa9Slice mapa={mapa} canto={p.passo.previa9slice} />}
 
       {v.modo === 'exato' && tentativas > 0 && (
         <div className={`feedback ${ok ? 'feedback--certo' : 'feedback--errado'}`} role="status">

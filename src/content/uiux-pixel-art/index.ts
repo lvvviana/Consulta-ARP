@@ -1,6 +1,8 @@
 import type { Curso, Modulo } from '../../data/modelo'
 import { MODULO_1 } from './modulo1'
 import { MODULO_2 } from './modulo2'
+import { MODULO_3 } from './modulo3'
+import { MODULO_4 } from './modulo4'
 
 const planejado = (numero: number, titulo: string, descricao: string, projeto: string, plano: Modulo['plano']): Modulo => ({
   id: `m${numero}`,
@@ -16,7 +18,7 @@ const planejado = (numero: number, titulo: string, descricao: string, projeto: s
 export const CURSO_UIUX_PIXEL: Curso = {
   slug: 'uiux-pixel-art',
   numero: 1,
-  titulo: 'UI/UX Design & Pixel Art',
+  titulo: 'Interface de Jogos em Pixel Art',
   subtitulo: 'Do olhar treinado à interface de jogo, um pixel por vez.',
   cor: '#4a5d23',
   nivel: 'iniciante → intermediário',
@@ -62,21 +64,8 @@ export const CURSO_UIUX_PIXEL: Curso = {
   modulos: [
     MODULO_1,
     MODULO_2,
-    planejado(3, 'Cor e paleta limitada', 'Matiz, saturação e valor; rampas; contraste acessível.', 'Paleta de 8 cores para um jogo + HUD em 2 temas.', [
-      { titulo: 'Valor manda mais que matiz', bloom: 'entender' },
-      { titulo: 'Rampas de cor com deslocamento de matiz', bloom: 'aplicar' },
-      { titulo: 'Paletas limitadas (Lospec) e por que limitar', bloom: 'analisar' },
-      { titulo: 'Cor com significado: estados e feedback', bloom: 'aplicar' },
-      { titulo: 'Contraste acessível e daltonismo', bloom: 'avaliar' },
-      { titulo: 'Desafio: sua paleta de 8 cores', bloom: 'criar' },
-    ]),
-    planejado(4, 'Tipografia e layout de interface', 'Fontes bitmap, escala tipográfica, grid e componentes.', 'Tela de menu completa com componentes reutilizáveis.', [
-      { titulo: 'Fontes bitmap e legibilidade em tamanhos pequenos', bloom: 'entender' },
-      { titulo: 'Escala tipográfica e ritmo vertical', bloom: 'aplicar' },
-      { titulo: 'Grids e a grade de 8 pontos', bloom: 'aplicar' },
-      { titulo: 'Componentes e estados (normal, foco, pressionado, desabilitado)', bloom: 'aplicar' },
-      { titulo: 'Painéis 9-slice em pixel art', bloom: 'criar' },
-    ]),
+    MODULO_3,
+    MODULO_4,
     planejado(5, 'UX: pessoas, fluxos e testes', 'Pesquisa, fluxos, heurísticas de Nielsen e teste de usabilidade.', 'Avaliação heurística de um jogo real + teste com 5 pessoas.', [
       { titulo: 'Quem joga? Entrevistas e "jobs to be done"', bloom: 'entender' },
       { titulo: 'Fluxos e arquitetura da informação', bloom: 'aplicar' },
